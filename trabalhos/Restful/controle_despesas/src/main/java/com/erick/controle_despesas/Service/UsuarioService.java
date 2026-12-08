@@ -1,0 +1,56 @@
+package com.erick.controle_despesas.Service;
+
+import com.erick.controle_despesas.Entity.Perfil;
+import com.erick.controle_despesas.Entity.Usuario;
+import com.erick.controle_despesas.Exception.RecursoNaoEncontradoException;
+import com.erick.controle_despesas.Exception.RegraNegocioException;
+import com.erick.controle_despesas.Repository.UsuarioRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+
+    // injeção de dependência por construtor: o Spring entrega o repository pronto
+    public UsuarioService(UsuarioRepository usuarioRepository){
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    // valida os campos antes de salvar; se algo estiver errado, lança RegraNegocioException
+    public Usuario cadastrar(Usuario usuario){
+        if (usuario.getNome() == null || usuario.getNome().isBlank()) {
+            throw new RegraNegocioException("O nome é obrigatório");
+        }
+
+        if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
+            throw new RegraNegocioException("O e-mail é obrigatório");
+        }
+
+        if (usuarioRepository.existsByEmail(usuario.getEmail())){
+            throw new RegraNegocioException("Já existe um usuário com esse e-mail");
+        }
+
+        if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
+            throw new RegraNegocioException("A senha é obrigatória");
+        }
+        // se o perfil não veio no JSON, define COMUM como padrão
+        if (usuario.getPerfil() == null) {
+            usuario.setPerfil(Perfil.COMUM);
+        }
+
+        return usuarioRepository.save(usuario);
+    }
+
+    public List<Usuario> listarTodos() {
+        return usuarioRepository.findAll();
+    }
+
+    // se não achar o id, lança RecursoNaoEncontradoException (vira 404)
+    public Usuario buscarPorId(Integer id) {
+        return usuarioRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Usuario não encontrado"));
+    }
+
+}
