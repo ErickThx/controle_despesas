@@ -17,6 +17,7 @@ public class DespesasService {
     private final DespesasRepository despesasRepository;
     private final UsuarioRepository usuarioRepository;
 
+    // injeção por construtor, o Spring entrega os dois repository prontos
     public DespesasService(DespesasRepository despesasRepository, UsuarioRepository usuarioRepository){ this.despesasRepository = despesasRepository;
         this.usuarioRepository = usuarioRepository;
     }
@@ -28,6 +29,8 @@ public class DespesasService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
         despesas.setUsuario(usuario);
 
+        // confere os campos obrigatórios, se algum falhar, lança RegraNegocioException,
+        // status400 e nada é salvo
         if (despesas.getDescricao() == null || despesas.getDescricao().isBlank()) {
            throw new RegraNegocioException("A descrição é obrigatória.");
         }
@@ -47,10 +50,12 @@ public class DespesasService {
         return despesasRepository.save(despesas);
     }
 
+    // devolve a lista de todas as despesas do banco
     public List<Despesas> listarTodos(){
         return despesasRepository.findAll();
     }
 
+    // busca a despesa pelo id, se não existir, lança RecursoNaoEncontradoException, status 404
     public Despesas buscarPorId(Integer id) {
         return despesasRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Despesa não encontrada"));
     }

@@ -19,18 +19,20 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    // ResponseEntity permite escolher o status HTTP (201 no cadastro, 200 nas buscas)
+    //recebe o JSON do usuário, manda o Service validar e salvar, devolve o status 201
     @PostMapping
     public ResponseEntity<Usuario> cadastrar(@RequestBody Usuario usuario){
         Usuario salvo = usuarioService.cadastrar(usuario);
         return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
+    // devolve uma lista do registro do  banco de dados como resposta
     @GetMapping
     public ResponseEntity<List<Usuario>> listarTodos() {
         return ResponseEntity.ok(usuarioService.listarTodos());
     }
 
+    // busca um usuário pelo id; se não existir, volta 404
     @GetMapping("/{id}")
     public ResponseEntity<Usuario> buscarPorId(@PathVariable Integer id) {
         return ResponseEntity.ok(usuarioService.buscarPorId(id));

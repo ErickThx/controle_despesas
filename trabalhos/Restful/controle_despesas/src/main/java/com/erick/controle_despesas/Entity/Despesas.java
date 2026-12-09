@@ -21,7 +21,7 @@ public class Despesas {
     @Column(nullable = false, length = 50)
     private String categoria;
 
-    // lado "muitos" da relação: várias despesas pertencem a um usuário
+    // lado muitos da relação, várias despesas pertencem a um usuário
     // @JoinColumn cria a coluna usuario_id na tabela, que liga a despesa ao dono
     // @JsonIgnore evita loop infinito no JSON
     @ManyToOne
