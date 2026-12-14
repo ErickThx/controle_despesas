@@ -5,6 +5,7 @@ import com.erick.controle_despesas.Entity.Usuario;
 import com.erick.controle_despesas.Exception.RecursoNaoEncontradoException;
 import com.erick.controle_despesas.Exception.RegraNegocioException;
 import com.erick.controle_despesas.Repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,10 +14,11 @@ import java.util.List;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    // injeção de dependência por construtor: o Spring entrega o repository pronto
-    public UsuarioService(UsuarioRepository usuarioRepository){
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder){
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // valida os campos antes de salvar
@@ -42,6 +44,9 @@ public class UsuarioService {
         if (usuario.getPerfil() == null) {
             usuario.setPerfil(Perfil.COMUM);
         }
+
+        // embaralha a senha com BCrypt antes de salvar
+        usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
 
         return usuarioRepository.save(usuario);
     }

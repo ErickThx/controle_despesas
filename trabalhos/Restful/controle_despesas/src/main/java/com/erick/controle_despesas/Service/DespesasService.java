@@ -22,6 +22,7 @@ public class DespesasService {
         this.usuarioRepository = usuarioRepository;
     }
 
+    //POST cria uma despesa nova
     public Despesas cadastrar(Integer usuarioId, Despesas despesas) {
 
         // o id do usuário vem pela URL e busca o dono e liga à despesa
@@ -29,10 +30,29 @@ public class DespesasService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
         despesas.setUsuario(usuario);
 
-        // confere os campos obrigatórios, se algum falhar, lança RegraNegocioException,
-        // status400 e nada é salvo
+        validar(despesas);
+        return despesasRepository.save(despesas);
+    }
+    // PUT troca todos os campos da despesa
+    public Despesas atualizar(Integer id, Despesas novosDados) {
+        Despesas despesas = buscarPorId(id);
+
+        despesas.setDescricao(novosDados.getDescricao());
+
+        despesas.setCategoria(novosDados.getCategoria());
+
+        despesas.setData(novosDados.getData());
+
+        despesas.setValor(novosDados.getValor());
+
+        validar(despesas);
+        return despesasRepository.save(despesas);
+    }
+
+    // confere os campos obrigatórios usado no cadastrar, PUT e PATCH
+    private void validar(Despesas despesas) {
         if (despesas.getDescricao() == null || despesas.getDescricao().isBlank()) {
-           throw new RegraNegocioException("A descrição é obrigatória.");
+            throw new RegraNegocioException("A descrição é obrigatória.");
         }
 
         if (despesas.getCategoria() == null || despesas.getCategoria().isBlank()) {
@@ -47,8 +67,57 @@ public class DespesasService {
             throw new RegraNegocioException("O valor deve ser maior que zero.");
         }
 
+    }
+    // PATCH troca só os campos que vieram no JSON e mantém os outros
+    public Despesas atualizarParcial(Integer id, Despesas novosDados) {
+        Despesas despesas = buscarPorId(id);
+
+        if (novosDados.getDescricao() != null) {
+            despesas.setDescricao(novosDados.getDescricao());
+        }
+
+        if (novosDados.getCategoria() != null) {
+            despesas.setCategoria(novosDados.getCategoria());
+        }
+
+        if (novosDados.getValor() != null) {
+            despesas.setValor(novosDados.getValor());
+        }
+
+        if (novosDados.getData() != null) {
+            despesas.setData(novosDados.getData());
+        }
+
+        validar(despesas);
         return despesasRepository.save(despesas);
     }
+
+    // DELETE apaga a despesa, se o id não existir, o buscarPorId lança status 404
+    public void excluir(Integer id) {
+        Despesas despesas = buscarPorId(id);
+
+        despesasRepository.delete(despesas);
+    }
+
+    // soma o valor de todas as despesas do usuário, se o usuário não existir, volta status 404
+    public Double calcularTotal(Integer usuarioId) {
+
+        usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
+
+        List<Despesas> lista = despesasRepository.findByUsuarioId(usuarioId);
+
+        double total = 0;
+
+        for (Despesas d : lista) {
+            //soma o valor de d ao total
+            total = total + d.getValor();
+        }
+
+        return total;
+    }
+
+
 
     // devolve a lista de todas as despesas do banco
     public List<Despesas> listarTodos(){

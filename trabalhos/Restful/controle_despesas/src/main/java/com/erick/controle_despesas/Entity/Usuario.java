@@ -15,15 +15,14 @@ public class Usuario {
     private Integer id;
     @Column(nullable = false, length = 100)
     private String nome;
-    // unique = true: o banco recusa dois usuários com o mesmo email
+    // unique = true o banco recusa dois usuários com o mesmo email
     @Column(nullable = false, unique = true)
     private String email;
     // WRITE_ONLY: a senha pode ser recebida no cadastro, mas não aparece nas respostas
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(nullable = false)
     private String senha;
-    // EnumType.STRING guarda o texto (ADMIN, COMUM) no banco, e não a posição
-    // assim, mudar a ordem do enum não bagunça os dados antigos
+    // EnumType.STRING guarda o texto (ADMIN, COMUM) no banco
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Perfil perfil = Perfil.COMUM;
